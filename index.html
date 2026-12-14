@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>結構成長與物質功率譜 Structure Growth &amp; P(k)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;background:#06140f;color:#e6f4ec;line-height:1.55}
+header{padding:28px 18px 10px;max-width:1100px;margin:auto}h1{margin:0;font-size:clamp(26px,5vw,42px)}h1 span{color:#7ee2a8;font-size:.55em;display:block;letter-spacing:.04em}
+.sub{color:#a9cbb8;max-width:780px}main{max-width:1100px;margin:auto;padding:12px 18px 30px;display:grid;gap:16px}
+.card{background:linear-gradient(160deg,#0e2a1e,#0a1f16);border:1px solid #1f5240;border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.ctl label{display:flex;justify-content:space-between;font-size:14px;color:#c2e2d2}
+input[type=range]{width:100%;accent-color:#ffb454}button{background:#143d2c;color:#e6f4ec;border:1px solid #2a6b50;border-radius:999px;padding:8px 14px;cursor:pointer;margin:3px}button:hover,button.on{background:#ffb454;color:#201304;border-color:#ffb454}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#071a12;border:1px solid #1c4a38;border-radius:12px;padding:12px}.stat b{display:block;font-size:19px;color:#ffd28a}.stat span{font-size:12px;color:#93bda6}
+canvas{width:100%;height:320px;display:block;background:#05120c;border-radius:12px}h2{margin:4px 0 10px;font-size:19px}.note{color:#93bda6;font-size:13px}
+footer{max-width:1100px;margin:auto;padding:0 18px 34px;color:#7fa892;font-size:13px}
+@media(max-width:560px){canvas{height:240px}}
+</style></head><body>
+<header><h1>結構成長與物質功率譜 <span>STRUCTURE GROWTH &amp; P(k) · 近似公式</span></h1>
+<p class="sub">微小密度漲落如何在膨脹宇宙中長成星系：成長因子 D(a) 的微分方程式、BBKS／Eisenstein–Hu 傳遞函數 T(k)，與 σ₈ 歸一化的線性物質功率譜 P(k)。</p></header>
+<main>
+<section class="card"><h2>參數（近似公式）</h2>
+<div><button data-preset="planck" class="on">Planck ΛCDM</button><button data-preset="eds">Einstein–de Sitter</button><button data-preset="lowom">低 Ωm</button><button data-preset="phantom">幻影暗能量 w=−1.3</button></div>
+<div style="margin-top:8px">傳遞函數：<button data-tf="eh" class="on">Eisenstein–Hu（無擺動）</button><button data-tf="bbks">BBKS</button></div>
+<div class="grid" style="margin-top:12px">
+<div class="ctl"><label>Ω<sub>m</sub><b id="v-om"></b></label><input id="in-om" type="range" min="0.1" max="1" step="0.005" value="0.315"></div>
+<div class="ctl"><label>Ω<sub>b</sub><b id="v-ob"></b></label><input id="in-ob" type="range" min="0" max="0.12" step="0.002" value="0.049"></div>
+<div class="ctl"><label>h（H₀=100h）<b id="v-h"></b></label><input id="in-h" type="range" min="0.5" max="0.9" step="0.005" value="0.674"></div>
+<div class="ctl"><label>n<sub>s</sub> 譜指數<b id="v-ns"></b></label><input id="in-ns" type="range" min="0.85" max="1.1" step="0.005" value="0.965"></div>
+<div class="ctl"><label>σ₈ 歸一化<b id="v-s8"></b></label><input id="in-s8" type="range" min="0.5" max="1.1" step="0.01" value="0.811"></div>
+<div class="ctl"><label>紅移 z<b id="v-z"></b></label><input id="in-z" type="range" min="0" max="5" step="0.05" value="0"></div>
+<div class="ctl"><label>暗能量 w<b id="v-w"></b></label><input id="in-w" type="range" min="-1.6" max="-0.4" step="0.05" value="-1"></div>
+</div><p class="note">Ω<sub>Λ</sub>=1−Ω<sub>m</sub>（平坦、忽略輻射對晚期成長的影響，近似）。成長方程式（′=d/d ln a）：D″ + [2 + d ln H/d ln a]D′ − (3/2)Ω<sub>m</sub>(a)D = 0，RK4 由 a=10⁻³（D=a）積分至今日。</p></section>
+
+<section class="card"><h2>關鍵量</h2><div class="stats" id="stats"></div></section>
+
+<section class="card"><h2>線性物質功率譜 P(k, z)（(Mpc/h)³，log–log）</h2><canvas id="cv1" width="1000" height="420"></canvas>
+<p class="note">大尺度 P∝k<sup>n<sub>s</sub></sup>、小尺度 P∝k<sup>n<sub>s</sub>−4</sup>ln²k，轉折（turnover）在物質—輻射相等尺度 k<sub>eq</sub> 附近；整體振幅由 σ₈（R=8 Mpc/h 球形 top-hat 平滑的 rms 漲落）歸一化，紅移演化 P∝D(z)²。</p></section>
+
+<section class="card"><h2>成長因子 D(a) 與成長率 f(a)=d ln D/d ln a</h2><canvas id="cv2" width="1000" height="380"></canvas>
+<p class="note">物質主導期 D∝a、f≈1；暗能量主導後成長被壓制，今日 f₀≈Ω<sub>m</sub><sup>0.55</sup>（虛線為該近似）。D 已歸一化為 D(a=1)=1。</p></section>
+
+<section class="card"><h2>方法與限制（近似公式）</h2>
+<p class="note">T(k) 採 BBKS 或 Eisenstein–Hu 無擺動<b>近似公式</b>（未含 BAO 擺動與微中子自由流抑制）；P(k) 為線性理論，小尺度（k≳0.2 h/Mpc）非線性成長未建模；σ₈ 由 ∫d ln k Δ²(k)W²(kR) 數值積分歸一化。精密結果需 Boltzmann 求解器與 N 體模擬。</p></section>
+</main>
+<footer>免責聲明：本頁為非營利教育用途，傳遞函數與功率譜為近似公式的教學示意，非研究級計算。</footer>
+<script>
+"use strict";
+var state={Om:0.315,Ob:0.049,h:0.674,ns:0.965,sigma8:0.811,z:0,w:-1,tf:"eh"};
+function Ode(p){return 1-p.Om;}
+function E2a(a,p){return p.Om*Math.pow(a,-3)+Ode(p)*Math.pow(a,-3*(1+p.w));}
+function OmOfA(a,p){return p.Om*Math.pow(a,-3)/E2a(a,p);}
+/* growth ODE in x=ln a: D'' + (2 + dlnH/dlna) D' - 1.5 Om(a) D = 0
+   dlnH/dlna = -1.5[Om(a) + (1+w) Ode(a)] */
+function growthTable(p){p=p||state;var N=2400,x0=Math.log(1e-3),x1=0,h=(x1-x0)/N;
+ var D=Math.exp(x0),V=D,tab=[[Math.exp(x0),D,V/D]]; /* D=a, dD/dlna=a */
+ function deriv(x,D,V){var a=Math.exp(x),om=OmOfA(a,p),ode=1-om;
+  var dlnh=-1.5*(om+(1+p.w)*ode);
+  return[V,-(2+dlnh)*V+1.5*om*D];}
+ for(var i=0;i<N;i++){var x=x0+i*h;
+  var d1=deriv(x,D,V),d2=deriv(x+h/2,D+d1[0]*h/2,V+d1[1]*h/2),
+      d3=deriv(x+h/2,D+d2[0]*h/2,V+d2[1]*h/2),d4=deriv(x+h,D+d3[0]*h,V+d3[1]*h);
+  D+=h*(d1[0]+2*d2[0]+2*d3[0]+d4[0])/6;V+=h*(d1[1]+2*d2[1]+2*d3[1]+d4[1])/6;
+  if(i%10===9||i===N-1)tab.push([Math.exp(x+h),D,V/D]);}
+ return tab;}
+function growthAt(a,p,tab){p=p||state;tab=tab||growthTable(p);
+ var D1=tab[tab.length-1][1];
+ if(a<=tab[0][0])return{D:a/D1,f:1,Draw:a};
+ var lo=0,hi=tab.length-1;while(lo<hi){var m=(lo+hi)>>1;if(tab[m][0]<a)lo=m+1;else hi=m;}
+ var i=Math.max(1,lo),t=(Math.log(a)-Math.log(tab[i-1][0]))/(Math.log(tab[i][0])-Math.log(tab[i-1][0]));
+ var Draw=tab[i-1][1]+t*(tab[i][1]-tab[i-1][1]);
+ var f=tab[i-1][2]+t*(tab[i][2]-tab[i-1][2]);
+ return{D:Draw/D1,f:f,Draw:Draw};}
+/* --- transfer functions, k in h/Mpc --- */
+function transferBBKS(k,p){p=p||state;
+ var Gamma=p.Om*p.h*Math.exp(-p.Ob*(1+Math.sqrt(2*p.h)/Math.max(p.Om,1e-6)));
+ var q=k/Math.max(Gamma,1e-9);
+ return Math.log(1+2.34*q)/(2.34*q)*Math.pow(1+3.89*q+Math.pow(16.1*q,2)+Math.pow(5.46*q,3)+Math.pow(6.71*q,4),-0.25);}
+function transferEH(k,p){p=p||state; /* Eisenstein & Hu no-wiggle */
+ var omh2=p.Om*p.h*p.h,obh2=p.Ob*p.h*p.h,fb=p.Om>0?p.Ob/p.Om:0;
+ var s=44.5*Math.log(9.83/omh2)/Math.sqrt(1+10*Math.pow(Math.max(obh2,1e-9),0.75)); /* Mpc */
+ var alpha=1-0.328*Math.log(431*omh2)*fb+0.38*Math.log(22.3*omh2)*fb*fb;
+ var GammaEff=p.Om*p.h*(alpha+(1-alpha)/(1+Math.pow(0.43*k*s*p.h,4)));
+ var q=k/Math.max(GammaEff,1e-9); /* Theta=1 */
+ var L0=Math.log(2*Math.E+1.8*q),C0=14.2+731/(1+62.5*q);
+ return L0/(L0+C0*q*q);}
+function transfer(k,p){p=p||state;return p.tf==="bbks"?transferBBKS(k,p):transferEH(k,p);}
+function windowW(x){if(x<1e-4)return 1-x*x/10;return 3*(Math.sin(x)-x*Math.cos(x))/(x*x*x);}
+/* sigma_R^2 for unnormalized P = k^ns T^2 ; integrate over ln k */
+function sigma2Unnorm(R,p){p=p||state;var N=1600,lo=Math.log(1e-4),hi=Math.log(50),h=(hi-lo)/N,s=0;
+ for(var i=0;i<=N;i++){var k=Math.exp(lo+i*h),T=transfer(k,p);
+  var Delta2=Math.pow(k,3+p.ns)*T*T/(2*Math.PI*Math.PI);
+  var w=windowW(k*R),f=Delta2*w*w;
+  s+=f*(i===0||i===N?1:(i%2?4:2));}
+ return s*h/3;}
+function normA(p){p=p||state;return p.sigma8*p.sigma8/sigma2Unnorm(8,p);}
+function powerSpectrum(k,z,p,A,tab){p=p||state;A=(A==null?normA(p):A);
+ var g=growthAt(1/(1+(z||0)),p,tab),T=transfer(k,p);
+ return A*Math.pow(k,p.ns)*T*T*g.D*g.D;}
+function sigmaR(R,z,p){p=p||state;var g=growthAt(1/(1+(z||0)),p);
+ return Math.sqrt(normA(p)*sigma2Unnorm(R,p))*g.D;}
+function kEq(p){p=p||state;return 0.073*p.Om*p.h;} /* h/Mpc, approx */
+function turnover(p){p=p||state;var best=[0,0];
+ for(var i=0;i<=800;i++){var k=Math.pow(10,-3.5+3*i/800),T=transfer(k,p);
+  var P=Math.pow(k,p.ns)*T*T;if(P>best[1])best=[k,P];}
+ return best[0];}
+function fmt(x,d){return isFinite(x)?x.toLocaleString("en-US",{maximumFractionDigits:d==null?3:d}):"—";}
+function ctxOf(id){var cv=document.getElementById(id);if(!cv)return null;
+ try{return cv.getContext&&cv.getContext("2d");}catch(e){return null;}}
+function draw(){
+ var tab=growthTable(state),g=growthAt(1/(1+state.z),state,tab),g0=growthAt(1,state,tab);
+ var A=normA(state),kt=turnover(state);
+ var items=[[fmt(g.D,3),"D(z="+state.z+")（D₀=1）"],[fmt(g.f,3),"f(z) 成長率"],
+ [fmt(g0.f,3),"f₀ 今日"],[fmt(Math.pow(state.Om,0.55),3),"Ωm^0.55 近似"],
+ [fmt(kt,4)+" h/Mpc","P(k) 轉折 k"],[fmt(kEq(state),4)+" h/Mpc","k_eq 近似"],
+ [fmt(sigmaR(8,state.z,state),3),"σ₈(z) 驗證"],[fmt(powerSpectrum(0.1,state.z,state,A,tab),0),"P(0.1 h/Mpc,z)"],
+ [fmt(state.Om*state.h,3),"形狀 Γ≈Ωm h"]];
+ document.getElementById("stats").innerHTML=items.map(function(i){return '<div class="stat"><b>'+i[0]+'</b><span>'+i[1]+'</span></div>';}).join("");
+ [["v-om",state.Om.toFixed(3)],["v-ob",state.Ob.toFixed(3)],["v-h",state.h.toFixed(3)],
+  ["v-ns",state.ns.toFixed(3)],["v-s8",state.sigma8.toFixed(2)],["v-z",state.z.toFixed(2)],["v-w",state.w.toFixed(2)]]
+  .forEach(function(x){document.getElementById(x[0]).textContent=x[1];});
+ plotP(A,tab,kt);plotD(tab);
+}
+function plotP(A,tab,kt){var ctx=ctxOf("cv1");if(!ctx)return;var cv=document.getElementById("cv1"),W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);var x0=70,y0=24,w=W-100,h=H-80;
+ ctx.strokeStyle="#2a6b50";ctx.strokeRect(x0,y0,w,h);
+ ctx.fillStyle="#c2e2d2";ctx.font="14px sans-serif";
+ ctx.fillText("k (h/Mpc) 10⁻³ → 10",x0+w-170,H-24);ctx.fillText("P(k)",x0-44,y0+14);
+ function X(k){return x0+w*(Math.log10(k)+3)/4;}
+ var pts=[],lo=1e9,hi=-1e9;
+ for(var i=0;i<=160;i++){var k=Math.pow(10,-3+4*i/160),P=powerSpectrum(k,state.z,state,A,tab);
+  pts.push([k,Math.log10(Math.max(P,1e-12))]);lo=Math.min(lo,pts[i][1]);hi=Math.max(hi,pts[i][1]);}
+ lo=Math.floor(lo);hi=Math.ceil(hi);
+ ctx.strokeStyle="#ffb454";ctx.lineWidth=2.6;ctx.beginPath();
+ pts.forEach(function(p,i){var Xp=X(p[0]),Y=y0+h*(1-(p[1]-lo)/(hi-lo));i?ctx.lineTo(Xp,Y):ctx.moveTo(Xp,Y);});ctx.stroke();
+ ctx.strokeStyle="#7ee2a8";ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(X(kt),y0);ctx.lineTo(X(kt),y0+h);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#7ee2a8";ctx.fillText("turnover "+kt.toFixed(3),X(kt)+6,y0+18);
+ for(var e=lo;e<=hi;e++){ctx.fillStyle="#93bda6";ctx.fillText("10^"+e,x0-52,y0+h*(1-(e-lo)/(hi-lo))+4);}}
+function plotD(tab){var ctx=ctxOf("cv2");if(!ctx)return;var cv=document.getElementById("cv2"),W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);var x0=60,y0=24,w=W-90,h=H-80,D1=tab[tab.length-1][1];
+ ctx.strokeStyle="#2a6b50";ctx.strokeRect(x0,y0,w,h);
+ ctx.fillStyle="#c2e2d2";ctx.font="14px sans-serif";ctx.fillText("a → 1",x0+w-50,H-24);
+ function series(fn,color,label,dy,dash){ctx.strokeStyle=color;ctx.lineWidth=2.6;ctx.setLineDash(dash||[]);ctx.beginPath();
+  tab.forEach(function(r,i){var X=x0+w*r[0],Y=y0+h*(1-Math.min(1.15,fn(r))/1.15);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});
+  ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label,x0+10,y0+dy);}
+ series(function(r){return r[1]/D1;},"#ffb454","D(a)",20);
+ series(function(r){return r[2];},"#8ab4ff","f(a)",40);
+ series(function(r){return Math.pow(OmOfA(r[0],state),0.55);},"#ff8ab0","Ωm(a)^0.55",60,[6,5]);}
+function syncInputs(){document.getElementById("in-om").value=state.Om;document.getElementById("in-ob").value=state.Ob;
+ document.getElementById("in-h").value=state.h;document.getElementById("in-ns").value=state.ns;
+ document.getElementById("in-s8").value=state.sigma8;document.getElementById("in-z").value=state.z;document.getElementById("in-w").value=state.w;}
+function bind(id,key){var el=document.getElementById(id);if(el)el.addEventListener("input",function(){state[key]=parseFloat(el.value);draw();});}
+bind("in-om","Om");bind("in-ob","Ob");bind("in-h","h");bind("in-ns","ns");bind("in-s8","sigma8");bind("in-z","z");bind("in-w","w");
+var PRESETS={planck:{Om:0.315,Ob:0.049,h:0.674,ns:0.965,sigma8:0.811,w:-1},
+ eds:{Om:1,Ob:0.049,h:0.674,ns:0.965,sigma8:0.811,w:-1},
+ lowom:{Om:0.2,Ob:0.04,h:0.7,ns:0.965,sigma8:0.75,w:-1},
+ phantom:{Om:0.315,Ob:0.049,h:0.674,ns:0.965,sigma8:0.811,w:-1.3}};
+Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"),function(b){
+ b.addEventListener("click",function(){var p=PRESETS[b.getAttribute("data-preset")];if(!p)return;
+  Object.keys(p).forEach(function(k){state[k]=p[k];});syncInputs();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"),function(x){x.classList.toggle("on",x===b);});draw();});});
+Array.prototype.forEach.call(document.querySelectorAll("[data-tf]"),function(b){
+ b.addEventListener("click",function(){state.tf=b.getAttribute("data-tf");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tf]"),function(x){x.classList.toggle("on",x===b);});draw();});});
+function setParams(p){Object.keys(p).forEach(function(k){state[k]=p[k];});syncInputs();draw();return state;}
+window.__app={state:state,OmOfA:OmOfA,growthTable:growthTable,growthAt:growthAt,
+ transferBBKS:transferBBKS,transferEH:transferEH,transfer:transfer,windowW:windowW,
+ sigma2Unnorm:sigma2Unnorm,normA:normA,powerSpectrum:powerSpectrum,sigmaR:sigmaR,
+ kEq:kEq,turnover:turnover,setParams:setParams,PRESETS:PRESETS};
+draw();
+</script></body></html>
